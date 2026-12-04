@@ -1,0 +1,19 @@
+[project]
+name = "bdd-ai-coupon-py"
+version = "0.1.0"
+description = "note 連載「BDD × AI」のサンプルコード（Python / behave 版）"
+requires-python = ">=3.14"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["behave==1.3.3", "mypy"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.mypy]
+strict = true
