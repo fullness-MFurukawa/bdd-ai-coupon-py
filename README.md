@@ -21,7 +21,7 @@ Python と behave で実行します。
 | 記事 | タイトル |
 |------|---------|
 | 第2回 | [仕様がそのまま品質基準になる——AIと作るGherkin（ガーキン）入門](https://note.com/fullness_dev/n/n8afa12c67ee3) |
-| Python編-① | 仕様から実装へ（Python編-①）——.feature を実行するコードを AI に生成させる |
+| Python編-① | [仕様から実装へ（Python編-①）——.feature を実行するコードを AI に生成させる](https://note.com/fullness_dev/n/nd476af545ec2) |
 
 記事の公開時点のコードは、タグから取得できます。記事の手順に沿って実行する場合は、
 対応するタグをチェックアウトしてください。
