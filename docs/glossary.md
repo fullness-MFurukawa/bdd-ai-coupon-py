@@ -17,9 +17,16 @@
 | クーポン | エンティティ | `Coupon` | `__eq__`、`__hash__` | 識別子は券種コード。同一性は券種コードで判定する。コンストラクタの引数の名前は `coupon_code`、`minimum_purchase_amount`、`maximum_discount_amount`、`expiration_date` |
 | 買い物かご | エンティティ | `Cart` | | コンストラクタの引数の名前は `total_amount`、`membership_rank` |
 | 割引計算 | ドメインサービス | `DiscountCalculationService` | | |
-| クーポンを適用する | メソッド | `DiscountCalculationService` | `apply(Coupon, Cart, datetime)` | 戻り値は `CouponApplicationResult`、引数の名前は `coupon`、`cart`、`now`、ステップ定義はこれを呼び出す |
+| クーポンを適用する | メソッド | `DiscountCalculationService` | `apply(Coupon, Cart, datetime)` | 戻り値は `CouponApplicationResult`、引数の名前は `coupon`、`cart`、`now`、ステップ定義はこれを呼び出す。判定は有効期限、最低購入金額の順に行い、両方を満たさない場合は有効期限切れのメッセージを返す。適用できない場合は `CouponApplicationResult.failure` を返す。適用できる場合の割引額の計算は現時点では実装せず、`raise NotImplementedError` のままとする |
 | クーポンが使えるか | メソッド | `DiscountCalculationService` | `can_apply(Coupon, Cart, datetime)` | 戻り値は `bool`、引数の名前は `coupon`、`cart`、`now` |
 | 業務ルール違反 | 例外 | `DomainError` | `__init__(str)` | `Exception` を継承、値オブジェクトやエンティティの制約に反する値を渡された場合に送出する。引数の名前は `message`。原因となる例外を包む場合は `raise … from` を使用する |
+| 金額が他の金額より少ないか | メソッド | `Money` | `is_less_than(Money)` | 戻り値は `bool`、引数の名前は `other` |
+| 指定した日が有効期限内か | メソッド | `ExpirationDate` | `is_valid_on(datetime.date)` | 当日まで有効。引数の日付が有効期限の日付以前であれば `True`。引数の名前は `target_date` |
+| 最低購入金額を満たすか | メソッド | `Coupon` | `is_satisfied_by(Money)` | 引数は購入金額で、名前は `total_amount`。購入金額が最低購入金額以上であれば `True` |
+| クーポンが有効期限内か | メソッド | `Coupon` | `is_valid_on(datetime)` | 引数の名前は `now`。日時を日付に変換し、`ExpirationDate.is_valid_on` に委譲する |
+| 適用の失敗 | メソッド | `CouponApplicationResult` | `failure(str, Money)` | クラスメソッド。引数はエラーメッセージと購入金額で、名前は `error_message`、`payment_amount`。成否は `False`、割引額は 0 円、支払金額は購入金額とする |
+| 最低購入金額未満のエラーメッセージ | 文言 | `DiscountCalculationService` | | 「{最低購入金額} 円以上のお買い上げでご利用いただけます」。金額は最低購入金額から生成し、3桁ごとにカンマで区切る（書式指定の `,` を使用する） |
+| 有効期限切れのエラーメッセージ | 文言 | `DiscountCalculationService` | | 「このクーポンは有効期限が切れています」 |
 | 券種コード | 属性 | `Coupon` | `coupon_code` | 型は `CouponCode`。読み取り専用の `property` |
 | 最低購入金額 | 属性 | `Coupon` | `minimum_purchase_amount` | 型は `Money`。読み取り専用の `property` |
 | 割引上限額 | 属性 | `Coupon` | `maximum_discount_amount` | 型は `Money`。読み取り専用の `property` |
@@ -67,6 +74,37 @@
 
 `.feature` で「かつ」と記述されたステップは、直前のステップと同じ種別（`@given` または `@then`）で
 定義します。金額は `:d` で整数として受け取り、`int` の引数とします。`Money` への変換はステップ定義の中で行います。
+
+### ステップ定義が保持する状態
+
+シナリオの中で共有する状態は、ステップ定義の関数が第1引数で受け取る `context` の属性に保持します。
+背景の各ステップで受け取った値を属性に保持し、「もし」のステップで `Coupon` と `Cart` を生成します。
+behave は、シナリオの中で設定された属性をそのシナリオの終了時に取り除くため、属性の値が別のシナリオに
+持ち越されることはありません。属性の名前と型は次の表に従います。
+
+| 用語 | 属性 | 型 | 設定するステップ |
+|---|---|---|---|
+| 券種コード | `coupon_code` | `CouponCode` | クーポン "{coupon_code}" が存在する |
+| 最低購入金額 | `minimum_purchase_amount` | `Money` | クーポン "{coupon_code}" の最低購入金額は {minimum_purchase_amount:d} 円である |
+| 割引上限額 | `maximum_discount_amount` | `Money` | クーポン "{coupon_code}" の割引上限額は {maximum_discount_amount:d} 円である |
+| 有効期限 | `expiration_date` | `ExpirationDate` | クーポン "{coupon_code}" の有効期限は "{expiration_date}" である |
+| ポイントの換算率のポイント数 | `point_rate_points` | `int` | ポイントは {points:d} ポイントを {yen:d} 円として計算する |
+| ポイントの換算率の金額 | `point_rate_yen` | `int` | ポイントは {points:d} ポイントを {yen:d} 円として計算する |
+| 現在日時 | `now` | `datetime` | 現在日時は "{now}" である |
+| 会員ランク | `membership_rank` | `MembershipRank` | 会員ランクは "{membership_rank}" である |
+| 購入金額 | `total_amount` | `Money` | カートの購入金額は {total_amount:d} 円である |
+| 適用結果 | `result` | `CouponApplicationResult` | クーポン "{coupon_code}" を適用する |
+| 割引計算 | `discount_calculation_service` | `DiscountCalculationService` | `features/environment.py` の `before_scenario` で生成する |
+
+ドメインサービスは、behave のフックを記述する `features/environment.py` の `before_scenario` でシナリオごとに生成し、
+`context` の属性に設定します。
+
+`.feature` の文字列から日付と日時への変換はステップ定義で行います。有効期限の `"2026-09-30"` は
+`date.fromisoformat` で `datetime.date` に、現在日時の `"2026-09-20 10:00:00"` は `datetime.fromisoformat` で
+`datetime` に変換します。現在日時は、タイムゾーンを持たない日時として扱います。
+
+背景の「割引額の端数は切り捨てる」「ポイントは {points:d} ポイントを {yen:d} 円として計算する」「ポイントを利用しない」は
+今回の判定に関わらないため、受け取った値がある場合は属性に保持するだけとし、判定には使用しません。
 
 ## 補足
 

@@ -19,6 +19,16 @@ class DiscountCalculationService:
         Returns:
             適用結果
         """
+        # 有効期限と最低購入金額の両方を満たさない場合は、有効期限切れを優先して伝える
+        if not coupon.is_valid_on(now):
+            return CouponApplicationResult.failure(
+                "このクーポンは有効期限が切れています", cart.total_amount
+            )
+        if not coupon.is_satisfied_by(cart.total_amount):
+            minimum = coupon.minimum_purchase_amount.amount
+            return CouponApplicationResult.failure(
+                f"{minimum:,} 円以上のお買い上げでご利用いただけます", cart.total_amount
+            )
         raise NotImplementedError
 
     def can_apply(self, coupon: Coupon, cart: Cart, now: datetime) -> bool:
@@ -32,4 +42,4 @@ class DiscountCalculationService:
         Returns:
             クーポンが使える場合は True
         """
-        raise NotImplementedError
+        return coupon.is_valid_on(now) and coupon.is_satisfied_by(cart.total_amount)

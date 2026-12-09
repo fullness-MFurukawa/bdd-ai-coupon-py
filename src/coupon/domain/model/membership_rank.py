@@ -1,5 +1,7 @@
 from enum import Enum
 
+from coupon.domain.error.domain_error import DomainError
+
 
 class MembershipRank(Enum):
     """会員ランク"""
@@ -18,9 +20,12 @@ class MembershipRank(Enum):
         Returns:
             名称に対応する会員ランク
         """
-        raise NotImplementedError
+        try:
+            return cls(display_name)
+        except ValueError as e:
+            raise DomainError(f"該当する会員ランクがありません: {display_name}") from e
 
     @property
     def display_name(self) -> str:
         """会員ランクの名称"""
-        raise NotImplementedError
+        return self.value

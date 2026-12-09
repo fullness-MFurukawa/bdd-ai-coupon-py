@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from coupon.domain.model.coupon_code import CouponCode
 from coupon.domain.model.expiration_date import ExpirationDate
 from coupon.domain.model.money import Money
@@ -49,6 +51,28 @@ class Coupon:
         """有効期限"""
         return self._expiration_date
 
+    def is_satisfied_by(self, total_amount: Money) -> bool:
+        """最低購入金額を満たすか
+
+        Args:
+            total_amount: 購入金額
+
+        Returns:
+            購入金額が最低購入金額以上であれば True
+        """
+        return not total_amount.is_less_than(self._minimum_purchase_amount)
+
+    def is_valid_on(self, now: datetime) -> bool:
+        """クーポンが有効期限内か
+
+        Args:
+            now: 現在日時
+
+        Returns:
+            現在日時の日付が有効期限内であれば True
+        """
+        return self._expiration_date.is_valid_on(now.date())
+
     def __eq__(self, other: object) -> bool:
         """券種コードで、クーポンの同一性を判定する。
 
@@ -58,7 +82,9 @@ class Coupon:
         Returns:
             券種コードが等しいクーポンであれば True
         """
-        raise NotImplementedError
+        if not isinstance(other, Coupon):
+            return NotImplemented
+        return self._coupon_code == other._coupon_code
 
     def __hash__(self) -> int:
         """券種コードから、クーポンのハッシュ値を求める。
@@ -66,4 +92,4 @@ class Coupon:
         Returns:
             券種コードに基づくハッシュ値
         """
-        raise NotImplementedError
+        return hash(self._coupon_code)

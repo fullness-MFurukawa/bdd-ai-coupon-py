@@ -45,6 +45,7 @@ Python と behave で実行します。
 - ドメインサービスは `coupon.domain.service` に配置する
 - `DomainError` は `coupon.domain.error` に配置する
 - ステップ定義は `features/steps` に配置する
+- behave のフックは `features/environment.py` に記述する
 - 上記以外のパッケージを新たに作成する場合は、作成する前に確認する
 
 ### コメントの方針
@@ -89,6 +90,13 @@ Python と behave で実行します。
 - 検証には `assert` 文を使用し、失敗時に期待した値と実際の値が分かるメッセージを付ける。
   外部のアサーションライブラリは使用しない
 - `.feature` を変更しない。ステップ定義が記述しにくい場合は、変更を提案して確認を取る
+- シナリオの中で共有する状態は `context` の属性に保持する。属性の名前は、対訳表の
+  「ステップ定義が保持する状態」の表のとおりとする
+- 背景のステップで受け取った値は `context` の属性に保持し、「もし」のステップで
+  ドメインモデルのオブジェクトを生成する。ドメインサービスは `features/environment.py` の
+  `before_scenario` でシナリオごとに生成する
+- `.feature` の文字列から日付と日時への変換はステップ定義で行う。有効期限は
+  `date.fromisoformat`、現在日時は `datetime.fromisoformat` で変換する
 
 ## 開発環境
 
@@ -116,6 +124,7 @@ src/
         └── error/                         DomainError
 features/
 ├── coupon.feature                         .feature
+├── environment.py                         behave のフック
 └── steps/                                 ステップ定義
 pyproject.toml                             プロジェクトの設定
 ```
