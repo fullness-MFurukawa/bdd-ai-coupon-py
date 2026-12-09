@@ -22,6 +22,7 @@ Python と behave で実行します。
 |------|---------|
 | 第2回 | [仕様がそのまま品質基準になる——AIと作るGherkin（ガーキン）入門](https://note.com/fullness_dev/n/n8afa12c67ee3) |
 | Python編-① | [仕様から実装へ（Python編-①）——.feature を実行するコードを AI に生成させる](https://note.com/fullness_dev/n/nd476af545ec2) |
+| Python編-② | [仕様から実装へ（Python編-②）——シナリオを成功させる処理を AI に生成させる](https://note.com/fullness_dev/n/ncf7408afe7eb) |
 
 記事の公開時点のコードは、タグから取得できます。記事の手順に沿って実行する場合は、
 対応するタグをチェックアウトしてください。
@@ -29,7 +30,7 @@ Python と behave で実行します。
 ```bash
 git clone https://github.com/fullness-MFurukawa/bdd-ai-coupon-py.git
 cd bdd-ai-coupon-py
-git checkout v1   # Python編-①の公開時点
+git checkout v2   # Python編-②の公開時点（Python編-①は v1）
 python3.14 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
@@ -38,6 +39,7 @@ pip install -e ".[dev]"
 | タグ | 状態 |
 |------|------|
 | `v1` | ドメインモデルのスケルトンとステップ定義のひな型。15ステップが定義済みで、最初のステップが pending で停止する |
+| `v2` | 「購入金額が最低購入金額に 1 円足りない場合はクーポンを使えない」シナリオが成功する。割引額の計算は未実装 |
 
 ---
 
@@ -105,6 +107,7 @@ bdd-ai-coupon-py/
 │           └── error/                    DomainError
 ├── features/
 │   ├── coupon.feature                    .feature
+│   ├── environment.py                    behave のフック
 │   └── steps/                            ステップ定義
 ├── CLAUDE.md                             Claude Code への指示（規約）
 └── pyproject.toml                        プロジェクトの設定（依存パッケージ、mypy の設定）
