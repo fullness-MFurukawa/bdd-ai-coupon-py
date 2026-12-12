@@ -23,6 +23,7 @@ Python と behave で実行します。
 | 第2回 | [仕様がそのまま品質基準になる——AIと作るGherkin（ガーキン）入門](https://note.com/fullness_dev/n/n8afa12c67ee3) |
 | Python編-① | [仕様から実装へ（Python編-①）——.feature を実行するコードを AI に生成させる](https://note.com/fullness_dev/n/nd476af545ec2) |
 | Python編-② | [仕様から実装へ（Python編-②）——シナリオを成功させる処理を AI に生成させる](https://note.com/fullness_dev/n/ncf7408afe7eb) |
+| Python編-③ | [仕様から実装へ（Python編-③）——残りのシナリオをすべて成功させる](https://note.com/fullness_dev/n/n325e5d02d0af) |
 
 記事の公開時点のコードは、タグから取得できます。記事の手順に沿って実行する場合は、
 対応するタグをチェックアウトしてください。
@@ -30,7 +31,7 @@ Python と behave で実行します。
 ```bash
 git clone https://github.com/fullness-MFurukawa/bdd-ai-coupon-py.git
 cd bdd-ai-coupon-py
-git checkout v2   # Python編-②の公開時点（Python編-①は v1）
+git checkout v3   # Python編-③の公開時点（Python編-①は v1、Python編-②は v2）
 python3.14 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
@@ -40,6 +41,7 @@ pip install -e ".[dev]"
 |------|------|
 | `v1` | ドメインモデルのスケルトンとステップ定義のひな型。15ステップが定義済みで、最初のステップが pending で停止する |
 | `v2` | 「購入金額が最低購入金額に 1 円足りない場合はクーポンを使えない」シナリオが成功する。割引額の計算は未実装 |
+| `v3` | 15件のシナリオがすべて成功する。割引率による割引額の計算、割引上限、端数の切り捨て、ポイントとの併用を実装済み |
 
 ---
 
@@ -98,7 +100,8 @@ mypy src
 ```
 bdd-ai-coupon-py/
 ├── docs/
-│   └── glossary.md                       対訳表（ユビキタス言語と実装名の対応）
+│   ├── glossary.md                       対訳表（ユビキタス言語と実装名の対応）
+│   └── decisions.md                      業務上の判断の記録
 ├── src/
 │   └── coupon/
 │       └── domain/
@@ -124,7 +127,10 @@ bdd-ai-coupon-py/
 - 値オブジェクトは `@dataclass(frozen=True)` で実装し、同値性の判定は自動生成に任せます
 - エンティティは通常のクラスで実装し、属性は読み取り専用の `property` で公開して、
   同一性は識別子を比較する `__eq__` と `__hash__` で判定します
-- エンティティには、状態を変更するメソッドではなく、業務上の判断を表すメソッドを持たせます
+- エンティティには、業務上の判断を表すメソッドを持たせます
+- 買い物かごは、クーポンの適用とポイントの利用状態を持ちます。状態は `_` で始まる非公開の属性に保持して
+  読み取り専用の `property` で公開し、状態を変更するメソッドは、`.feature` の操作（クーポンの適用と解除、
+  ポイントの利用）に対応するものに限ります
 - クーポンを使えないことは業務上の正常な結果として `CouponApplicationResult` で返し、
   業務上の制約に反する値は `DomainError` を送出して報告します
 - すべての関数とメソッドに型ヒントを記述し、`mypy --strict` で検査します
