@@ -26,3 +26,18 @@ class Money:
             この金額が other より少なければ True
         """
         return self.amount < other.amount
+
+    def subtract(self, other: "Money") -> "Money":
+        """金額を差し引く
+
+        Args:
+            other: 差し引く金額
+
+        Returns:
+            この金額から other を差し引いた金額
+        """
+        if self.is_less_than(other):
+            raise DomainError(
+                f"差し引いた結果が負になります: {self.amount} 円 - {other.amount} 円"
+            )
+        return Money(self.amount - other.amount)

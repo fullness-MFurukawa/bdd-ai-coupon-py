@@ -1,6 +1,7 @@
 from enum import Enum
 
 from coupon.domain.error.domain_error import DomainError
+from coupon.domain.model.discount_rate import DiscountRate
 
 
 class MembershipRank(Enum):
@@ -29,3 +30,14 @@ class MembershipRank(Enum):
     def display_name(self) -> str:
         """会員ランクの名称"""
         return self.value
+
+    @property
+    def discount_rate(self) -> DiscountRate:
+        """割引率"""
+        match self:
+            case MembershipRank.GENERAL:
+                return DiscountRate(5)
+            case MembershipRank.GOLD:
+                return DiscountRate(10)
+            case MembershipRank.PLATINUM:
+                return DiscountRate(15)
